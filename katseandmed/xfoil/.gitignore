@@ -1,0 +1,3 @@
+# Preserve the original XFOIL calculation logs in this folder.
+!pan*.log
+!ring05.log
