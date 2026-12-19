@@ -1,0 +1,17 @@
+PLOP
+G
+
+LOAD ring05.dat
+PANE
+OPER
+VISC 6000000
+ITER 250
+PACC
+
+
+ASEQ 0 12 1
+PACC
+PWRT
+ring05.pol
+
+QUIT

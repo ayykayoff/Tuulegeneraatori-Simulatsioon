@@ -84,6 +84,9 @@
     <ClCompile Include="Interface.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="BemRotor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="TurbinePhysics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -164,6 +167,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Interface.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BemRotor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BemData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="TurbinePhysics.h">

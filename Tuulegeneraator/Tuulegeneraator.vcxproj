@@ -161,6 +161,7 @@
     <ClCompile Include="shaderClass.cpp" />
     <ClCompile Include="stb_image.cpp" />
     <ClCompile Include="Texture.cpp" />
+    <ClCompile Include="BemRotor.cpp" />
     <ClCompile Include="TurbinePhysics.cpp" />
     <ClCompile Include="third_party\imgui\backends\imgui_impl_glfw.cpp" />
     <ClCompile Include="third_party\imgui\backends\imgui_impl_opengl3.cpp" />
@@ -192,6 +193,8 @@
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="shaderClass.h" />
+    <ClInclude Include="BemRotor.h" />
+    <ClInclude Include="BemData.h" />
     <ClInclude Include="TurbinePhysics.h" />
     <ClInclude Include="third_party\imgui\backends\imgui_impl_glfw.h" />
     <ClInclude Include="third_party\imgui\backends\imgui_impl_opengl3.h" />

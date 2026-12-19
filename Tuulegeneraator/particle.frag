@@ -9,7 +9,9 @@ void main()
 	float r2 = dot(uv, uv);
 
 	if (r2 > 1.0)
+	{
 		discard;
+	}
 
 	float softEdge = 1.0 - smoothstep(0.60, 1.00, r2);
 	float coreGlow = exp(-2.4 * r2);

@@ -72,8 +72,7 @@ Shader::Shader(const char* vertexFile, const char* fragmentFile, const char* geo
 	}
 }
 
-Shader::Shader(const char* vertexFile, const char* fragmentFile)
-	: Shader(vertexFile, fragmentFile, nullptr)
+Shader::Shader(const char* vertexFile, const char* fragmentFile) : Shader(vertexFile, fragmentFile, nullptr)
 {
 }
 

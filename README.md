@@ -1,190 +1,128 @@
-# Tuulegeneraatori töö simulatsioon
+# Tuulegeneraatori töö simulatsiooni- ja seiresüsteem
 
-See projekt on loodud Tallinna Tehnikaülikooli aine **IXX1530 Arvutisüsteemide projekt** raames.
+Tuule kiirust ja suunda saab muuta töötavas 3D-simulatsioonis. Rakendus näitab, kuidas gondel tuulde pöördub, labade kaldenurk muutub ja rootor kiirust kogub. Graafikule jõuab generaatori arvutatud elektrivõimsus. Käivitumisel sõltub see rootori tegelikust nurkkiirusest ja generaatori koormusmomendist.
 
-Rakendus on C++ ja OpenGL põhine 3D tuulegeneraatori simulatsioon, mis visualiseerib tuulegeneraatori tööd lihtsustatud füüsikamudeli abil. Programmis saab muuta tuule kiirust ja suunda, jälgida gondli yaw-liikumist, rootori pöörlemist, labade pitch-nurka, generaatori kiirust, võimsuse muutust ning rootori taga tekkivat wake-ala osakeste süsteemi abil.
+Projekt sai alguse Tallinna Tehnikaülikooli õppeaines **IXX1530 Arvutisüsteemide projekt**. Bakalaureusetöö käigus lisandusid labaelementide ja impulsi meetodil (BEM) põhinev aerodünaamikamudel, seadistatav jõuülekanne ning katsed juhtimise ja väljundvõimsuse kontrollimiseks.
 
-Projekt ei ole täpne tööstuslik tuulegeneraatori arvutusmudel. Eesmärk on demonstreerida reaalajas 3D visualiseerimist, kasutajaliidest, lihtsustatud füüsikat ja tuulevoolu visuaalset kujutamist.
+## Koostamine ja käivitamine Windowsis
 
-## Põhifunktsioonid
+Vaja on 64-bitist Windowsi, Visual Studio 2022 töökoormust **Desktop development with C++** (MSVC v143 ja Windows SDK), CMake’i versiooni 3.21 või uuemat ning OpenGL 3.3 Core’i toetavat graafikadraiverit. CMake koostab GLFW 3.4 koos rakendusega kaasasolevast lähtekoodist. Pythoni ega XFOIL-i paigaldamine pole simulaatori käivitamiseks vajalik.
 
-- 3D tuulegeneraatori mudeli kuvamine OpenGL abil
-- Gondli yaw-liikumine tuule suuna poole
-- Rootori pöörlemine inertsimudeli põhjal
-- Kollektiivne laba pitch-liikumine
-- Lihtsustatud võimsuse ja generaatori RPM-i arvutamine
-- ImGui kasutajaliides simulatsiooni parameetrite muutmiseks
-- Osakeste süsteem tuule sissevoolu ja rootori taga tekkiva wake-ala visualiseerimiseks
-- Skybox, valgustus ja shaderipõhine renderdamine
+Kui Git on paigaldatud, klooni projekt PowerShellis.
 
-## Kasutatud tehnoloogiad
-
-- C++
-- OpenGL
-- GLFW
-- GLAD
-- GLM
-- Dear ImGui
-- GLSL shaderid
-- CMake
-- Visual Studio 2022
-
-## Projekti struktuur
-
-```text
-.
-├── CMakeLists.txt
-├── README.md
-├── .gitignore
-├── Tuulegeneraator.sln
-│
-└── Tuulegeneraator/
-    ├── *.cpp
-    ├── *.h
-    ├── *.vert
-    ├── *.frag
-    ├── *.geom
-    ├── *.png / *.jpg / *.jpeg
-    ├── models/
-    ├── Libraries/
-    │   ├── include/
-    │   └── lib/
-    │       └── glfw3.lib
-    └── third_party/
-        └── imgui/
-```
-
-## Oluline märkus Visual Studio kohta
-
-Projekti saab avada ja redigeerida Visual Studio 2022 kaudu. Visual Studio on mugav koodi kirjutamiseks, failide vaatamiseks ja projekti redigeerimiseks.
-
-Samas ei pruugi tavaline `.sln` või `.vcxproj` build teises arvutis kohe töötada, sest Visual Studio projektifailid võivad sõltuda lokaalselt seadistatud include-path’idest, library-path’idest ja linker-seadetest. Need seadistused ei pruugi teise arvutisse Gitiga korrektselt kaasa tulla.
-
-Selleks on projekti lisatud `CMakeLists.txt`, mille abil saab projekti buildida käsurealt ehk terminalist. Soovitatav buildimisviis on **CMake**.
-
-## Build juhend CMake abil
-
-### Nõuded
-
-Enne projekti buildimist peab arvutis olema:
-
-- Windows 10 või Windows 11
-- Visual Studio 2022
-- Visual Studio workload: **Desktop development with C++**
-- CMake 3.20 või uuem
-- OpenGL-i toetav graafikakaart
-
-Projekt kasutab lokaalselt lisatud teeke. Enne buildimist kontrolli, et olemas oleksid järgmised kaustad ja failid:
-
-```text
-Tuulegeneraator/
-├── Libraries/
-│   ├── include/
-│   └── lib/glfw3.lib
-├── third_party/imgui/
-├── models/
-├── *.cpp
-├── *.h
-├── *.vert
-├── *.frag
-├── *.geom
-├── *.png / *.jpg / *.jpeg
-└── ...
-```
-
-## Buildimine käsurealt
-
-1. Klooni repo:
-
-```bash
+```powershell
 git clone https://github.com/ayykayoff/Tuulegeneraatori-Simulatsioon.git
-cd Tuulegeneraatori-Simulatsioon
+Set-Location .\Tuulegeneraatori-Simulatsioon
 ```
 
-2. Loo CMake build-kaust:
+Kui laadisid GitHubist ZIP-faili, paki see lahti ja ava PowerShell kaustas, kus asuvad `CMakeLists.txt` ja alamkaust `Tuulegeneraator`. Järgmised käsud sobivad mõlemal juhul.
 
-```bash
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+```powershell
+cmake -S . -B build-vs2022 -G "Visual Studio 17 2022" -A x64
+cmake --build build-vs2022 --config Release --target Tuulegeneraator --parallel
+Push-Location .\build-vs2022\Release
+try {
+    .\Tuulegeneraator.exe
+}
+finally {
+    Pop-Location
+}
 ```
 
-3. Buildi Debug versioon:
+Visual Studios töötamiseks ava pärast konfigureerimist `build-vs2022\Tuulegeneraator.sln`. Vali **Release**, **x64** ja käivitusprojekt **Tuulegeneraator**. CMake määrab siluri töökataloogiks käivitatava faili kausta.
 
-```bash
-cmake --build build --config Debug
+CMake kopeerib 3D-mudeli, tekstuurid ja varjutajad rakenduse kõrvale. Pärast nende muutmist käivita koostamiskäsk uuesti. Teise arvutisse viimisel kopeeri kogu `Release`-kaust.
+
+## Esimene katse
+
+1. Vali aknas **Wind Turbine** tuule kiiruseks 20 m/s ja vajuta **Reset rotor**. Jälgi pöörlemissagedust, labade kaldenurka ja elektrivõimsust.
+2. Ava **Generator and gearbox**. Muuda välja **Power limit** väärtust 100 protsendilt 80 protsendile. Vaikimisi on generaatori nimivõimsus 3000 kW, seega langeb lubatud väljundvõimsus 2400 kW-ni. Tegelik võimsus sõltub ka tööpunktist.
+3. Muuda tuule suunda 60° võrra ja jälgi gondli pöördumist. Arvutuses kasutatakse rootori telje suunalist tuulekiirust.
+4. Ava **BEM laboratory** ja lülita sisse **Enable laboratory preview**. Üksikute labaelementide koormusi saab uurida põhisimulatsiooni seadeid muutmata.
+
+## Arvutusmudeli ulatus
+
+Mudel kasutab 17 labaelementi ja kaheksat profiilitabelit. Arvutuslaba geomeetria pärineb NREL-i 5 MW võrdlustuulikust ja on skaleeritud rootori raadiusele 45 m. 3D-mudeli kuju ja arvutuslaba geomeetria erinevad. Osakesed kujutavad keerisjälge ega mõjuta arvutatavaid jõude. Mudel on mõeldud õppimiseks ja juhtimisvõtete võrdlemiseks. V90 tehase võimsuskõver on võrdlusandmestik.
+
+## Kaamera juhtimine
+
+| Klahv või hiir | Tegevus |
+| --- | --- |
+| W, A, S, D | Liikumine edasi, vasakule, tagasi ja paremale |
+| Tühik ja vasak Ctrl | Liikumine üles ja alla |
+| Vasak Shift | Kiirem liikumine |
+| Vasak hiirenupp ja hiire liigutamine | Vaatesuuna muutmine |
+
+## Katsed ja tulemuste salvestamine
+
+Katseid saab käivitada ilma graafikaaknata. Käivita järgmised käsud projekti juurkaustas. Eelnev graafilise rakenduse koostamine ei ole vajalik.
+
+```powershell
+cmake -S . -B build-physics -G "Visual Studio 17 2022" -A x64 -DBUILD_SIMULATOR=OFF
+cmake --build build-physics --config Release --parallel
+ctest --test-dir build-physics -C Release --output-on-failure
+cmd.exe /c ".\build-physics\Release\experiment.exe > runs.csv"
 ```
 
-Või Release versioon:
+- `bem_loads` kontrollib profiiliandmeid, labaelementide koormusi ning kogu rootori momenti ja telgjõudu 21 tööpunktis.
+- `turbine_controls` kontrollib muu hulgas käivitumist, generaatori koormust, gondli pöördumist ja võimsusgraafiku sõltumatust kaadrisagedusest.
+- `experiment` väljastab katseandmed CSV-vormingus. Viimane käsk kirjutab samas kaustas oleva varasema faili `runs.csv` üle.
 
-```bash
-cmake --build build --config Release
+**Käivitumise kontroll.** Vali failis `runs.csv` read, kus `test` on `start` ja `inertia` on `28350000`. Tuule kiirus on 20 m/s. Alghetkel on rootor paigal ja elektrivõimsus null. Otsi esimene rida, millel `power_kw` on vähemalt 2970. Vastav `time_s` näitab, kui kaua kulus 99% nimivõimsuse saavutamiseks. Vaikeseadetega saadi 97,2 s. Veerg `shaft_kw` näitab võlli mehaanilist võimsust.
+
+## Linux
+
+Graafilise rakenduse jaoks on vaja töölauakeskkonda, OpenGL 3.3 draiverit, C++17 kompilaatorit, CMake’i ja GLFW arendusteeki. Debianis või Ubuntus saab paigaldada koostamiseks vajalikud paketid järgmise käsuga.
+
+```sh
+sudo apt install build-essential cmake libglfw3-dev
 ```
 
-4. Käivita programm.
+Käivita järgmised käsud projekti juurkaustas.
 
-Debug:
-
-```bash
-.\build\Debug\Tuulegeneraator.exe
+```sh
+cmake -S . -B build-linux -DCMAKE_BUILD_TYPE=Release
+cmake --build build-linux --parallel
+ctest --test-dir build-linux --output-on-failure
+(cd build-linux && ./Tuulegeneraator)
 ```
 
-Release:
+Serveris, kus graafikaakent ei ole, saab teha samad katsed ilma GLFW-ta.
 
-```bash
-.\build\Release\Tuulegeneraator.exe
+```sh
+cmake -S . -B build-physics -DBUILD_SIMULATOR=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-physics --parallel
+ctest --test-dir build-physics --output-on-failure
+./build-physics/experiment > runs.csv
 ```
 
-## Buildimine Visual Studio 2022 kaudu CMake projektina
+## Lähtekood ja andmed
 
-1. Ava **Visual Studio 2022**.
-2. Vali **File → Open → Folder...**
-3. Vali repo root-kaust, kus asub `CMakeLists.txt`.
-4. Visual Studio tuvastab CMake projekti automaatselt.
-5. Vali konfiguratsiooniks **x64-Debug** või **x64-Release**.
-6. Buildi projekt käsuga **Build → Build All**.
-7. Käivita target **Tuulegeneraator**.
+| Fail või kaust | Otstarve |
+| --- | --- |
+| `Tuulegeneraator/main.cpp` | Programmi põhitsükkel, stseeni uuendamine ja joonistamine |
+| `Tuulegeneraator/TurbinePhysics.cpp` | Rootori, labade, gondli ja generaatori arvutused |
+| `Tuulegeneraator/BemRotor.cpp` | Labaelementide koormuste, pöördemomendi ja telgjõu arvutus |
+| `Tuulegeneraator/BemData.h` | Arvutuses kasutatavad profiilide polaarid ja laba geomeetria |
+| `tools/bem/data/` | Geomeetria ja polaarid CSV-vormingus ning lähteandmete päritolu |
+| `Tuulegeneraator/Interface.cpp` | Seadistused ja näitude kuvamine |
+| `Tuulegeneraator/WakeParticles.cpp` | Õhuvoolu ja keerisjälje kujutamine |
+| `Tuulegeneraator/models/turbine/` | Failid `turbine.gltf`, `turbine.bin` ja mudeli ressursid |
+| `Tuulegeneraator/Libraries/` | GLAD-i, GLFW, GLM-i ja teiste teekide päisefailid |
+| `Tuulegeneraator/third_party/glfw/` | GLFW 3.4 lähtekood akna ja sisendseadmete haldamiseks |
+| `Tuulegeneraator/third_party/imgui/` | Dear ImGui ja selle GLFW ning OpenGL-i taustamoodulid |
 
-See viis kasutab `CMakeLists.txt` faili, mitte käsitsi seadistatud Visual Studio linker/include-path väärtusi.
+## Kui rakendus ei käivitu
 
-## Kui projekt ei käivitu
+- Kui CMake ei leia Visual Studio generaatorit, kontrolli käsuga `cmake --help` saadaolevaid generaatoreid ja veendu, et Visual Studio Installeris on C++ tööriistad valitud.
+- Kui oled kasutanud sama koostamiskausta teises arvutis või teise generaatoriga, vali uus kaustanimi ja kasuta seda kõigis käskudes.
+- Kui mudel või tekstuurid puuduvad, kontrolli töökataloogi. Käivitatava faili kõrval peavad olema muu hulgas `default.vert`, `default.frag`, `models/turbine/turbine.gltf` ja `models/turbine/turbine.bin`.
+- Kui GLFW ei suuda akent luua, kontrolli OpenGL-i tuge ja graafikadraiverit. Graafikata keskkonnas vali `-DBUILD_SIMULATOR=OFF`.
 
-Kui CMake build õnnestub, aga programm ei käivitu või annab shader/resource errori, kontrolli järgmist:
+## Autor ja litsents
 
-- Kas `Tuulegeneraator/models/` kaust on olemas.
-- Kas shaderid (`.vert`, `.frag`, `.geom`) asuvad `Tuulegeneraator/` kaustas.
-- Kas tekstuurid ja skybox pildid (`.png`, `.jpg`, `.jpeg`) asuvad `Tuulegeneraator/` kaustas.
-- Kas `Tuulegeneraator/Libraries/lib/glfw3.lib` on olemas.
-- Kas `Tuulegeneraator/Libraries/include/` sisaldab vajalikke header-faile.
-- Kas `Tuulegeneraator/third_party/imgui/` sisaldab ImGui lähtekoodi.
-- Kas builditakse **x64** konfiguratsiooniga, mitte x86.
-- Kas graafikakaardi draiver toetab kasutatud OpenGL versiooni.
+Aimar Kamm · Tallinna Tehnikaülikool · 2026
 
-CMake kopeerib pärast buildimist mudelid, shaderid ja pildifailid automaatselt `.exe` kausta. Kui mõni fail puudub, tuleb kontrollida, kas see fail on olemas algses `Tuulegeneraator/` kaustas.
+Projekti lähtekoodi kasutustingimused on failis [LICENSE](LICENSE). Kolmandate osapoolte teekidele ja varadele kehtivad nende litsentsid. Kaasas on [GLFW 3.4 litsents](Tuulegeneraator/third_party/glfw/LICENSE.md) ja [Dear ImGui litsents](Tuulegeneraator/third_party/imgui/LICENSE.txt).
 
-## Märkus CMake kohta
-
-Praegune CMake konfiguratsioon on mõeldud eelkõige Windowsi ja Visual Studio 2022 jaoks, sest projekt lingib otse lokaalse `glfw3.lib` failiga.
-
-Linuxi või macOS-i jaoks oleks vaja CMake konfiguratsiooni hiljem täiendada, näiteks GLFW leidmise ja linkimise osa muuta platvormist sõltumatuks.
-
-## Simulatsiooni piirangud
-
-Simulatsioon kasutab lihtsustatud füüsikamudelit. Programmis ei arvutata täpset BEM-põhist aerodünaamikat, labaelementide tõste- ja takistusjõude ega generaatori tegelikku elektrilist mudelit.
-
-Mudeli eesmärk on näidata, kuidas tuule suund, gondli yaw, rootori inerts, laba pitch ja osakeste süsteem saavad reaalajas simulatsioonis koos töötada.
-
-## Repository notes
-
-Build-kaustu ei ole vaja reposse lisada. Kaustad nagu `build/`, `x64/`, `.vs/`, `Debug/` ja `Release/` tekivad buildimise käigus automaatselt ning peaksid olema `.gitignore` failis.
-
-## License
-
-This project is licensed under the MIT License. See the `LICENSE` file for details.
-
-Third-party libraries and assets used in this project remain under their own licenses.
-
-## Autor
-
-Aimar Kamm  
-Tallinna Tehnikaülikool  
-IXX1530 Arvutisüsteemide projekt  
-2026
+Arvutuslaba [lähteandmed](tools/bem/data/ALLIKAD.txt) pärinevad OpenFASTi võrdlusmudelist. Nendega on kaasas [litsents](tools/bem/data/LICENSE).

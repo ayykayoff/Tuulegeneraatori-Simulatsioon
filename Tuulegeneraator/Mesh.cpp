@@ -1,36 +1,31 @@
 #include "Mesh.h"
 
-Mesh::Mesh(std::vector <Vertex>& vertices, std::vector <GLuint>& indices, std::vector <Texture>& textures, const PBRMaterial& material)
+Mesh::Mesh(std::vector<Vertex>& vertices, std::vector<GLuint>& indices, std::vector<Texture>& textures, const PBRMaterial& material)
 {
 	Mesh::vertices = vertices;
 	Mesh::indices = indices;
 	Mesh::textures = textures;
 	Mesh::material = material;
 
-	VAO.Bind();
+	vao.Bind();
 
-	VBO VBO(vertices);
-	EBO EBO(indices);
+	VBO vbo(vertices);
+	EBO ebo(indices);
 
-	VAO.LinkAttrib(VBO, 0, 3, GL_FLOAT, sizeof(Vertex), (void*)0);
-	VAO.LinkAttrib(VBO, 1, 3, GL_FLOAT, sizeof(Vertex), (void*)(3 * sizeof(float)));
-	VAO.LinkAttrib(VBO, 2, 3, GL_FLOAT, sizeof(Vertex), (void*)(6 * sizeof(float)));
-	VAO.LinkAttrib(VBO, 3, 2, GL_FLOAT, sizeof(Vertex), (void*)(9 * sizeof(float)));
+	vao.LinkAttrib(vbo, 0, 3, GL_FLOAT, sizeof(Vertex), (void*)0);
+	vao.LinkAttrib(vbo, 1, 3, GL_FLOAT, sizeof(Vertex), (void*)(3 * sizeof(float)));
+	vao.LinkAttrib(vbo, 2, 3, GL_FLOAT, sizeof(Vertex), (void*)(6 * sizeof(float)));
+	vao.LinkAttrib(vbo, 3, 2, GL_FLOAT, sizeof(Vertex), (void*)(9 * sizeof(float)));
 
-	VAO.Unbind();
-	VBO.Unbind();
-	EBO.Unbind();
+	vao.Unbind();
+	vbo.Unbind();
+	ebo.Unbind();
 }
 
-void Mesh::Draw
-(
-	Shader& shader, 
-	Camera& camera,
-	glm::mat4 matrix
-)
+void Mesh::Draw(Shader& shader, Camera& camera, glm::mat4 matrix)
 {
 	shader.Activate();
-	VAO.Bind();
+	vao.Bind();
 
 	unsigned int numDiffuse = 0;
 	unsigned int numSpecular = 0;
@@ -58,8 +53,8 @@ void Mesh::Draw
 	glUniform1i(glGetUniformLocation(shader.ID, "hasDiffuseMap"), hasDiffuseMap ? 1 : 0);
 	glUniform1i(glGetUniformLocation(shader.ID, "hasSpecularMap"), hasSpecularMap ? 1 : 0);
 
-	glUniform4f(glGetUniformLocation(shader.ID, "fallbackDiffuseColor"),
-		material.baseColorFactor.r, material.baseColorFactor.g, material.baseColorFactor.b, material.baseColorFactor.a);
+	glUniform4f(glGetUniformLocation(shader.ID, "fallbackDiffuseColor"), material.baseColorFactor.r, material.baseColorFactor.g,
+	            material.baseColorFactor.b, material.baseColorFactor.a);
 
 	glUniform1f(glGetUniformLocation(shader.ID, "materialMetallicFactor"), material.metallicFactor);
 	glUniform1f(glGetUniformLocation(shader.ID, "materialRoughnessFactor"), material.roughnessFactor);

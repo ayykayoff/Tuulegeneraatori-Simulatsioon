@@ -74,14 +74,13 @@ class WakeParticleSystem
 public:
 	WakeParticleSystem();
 	~WakeParticleSystem();
+	// Call while the OpenGL context is current; repeated calls are harmless.
+	void ReleaseGpuResources();
+	WakeParticleSystem(const WakeParticleSystem&) = delete;
+	WakeParticleSystem& operator=(const WakeParticleSystem&) = delete;
 
-	void Update(
-		const TurbineSimulationState& turbineState,
-		const glm::vec3& rotorCenter,
-		const glm::vec3& rotorAxis,
-		const glm::vec3& windAxis,
-		float dt,
-		float absoluteTimeSec);
+	void Update(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter, const glm::vec3& rotorAxis,
+	            const glm::vec3& windAxis, float dt, float absoluteTimeSec);
 
 	void Draw(Shader& shader, Camera& camera);
 
@@ -124,21 +123,11 @@ private:
 	std::uint32_t spawnCounter = 0;
 
 	void EnsureGpuCapacity();
-	void SpawnParticle(
-		const TurbineSimulationState& turbineState,
-		const glm::vec3& rotorCenter,
-		const glm::vec3& rotorAxis,
-		const glm::vec3& windAxis,
-		int bladeIndex,
-		SpawnKind spawnKind);
+	void SpawnParticle(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter, const glm::vec3& rotorAxis,
+	                   const glm::vec3& windAxis, int bladeIndex, SpawnKind spawnKind);
 
-	glm::vec3 SampleFlowVelocity(
-		const TurbineSimulationState& turbineState,
-		const glm::vec3& rotorCenter,
-		const glm::vec3& rotorAxis,
-		const glm::vec3& windAxis,
-		const glm::vec3& worldPos,
-		float seed) const;
+	glm::vec3 SampleFlowVelocity(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter, const glm::vec3& rotorAxis,
+	                             const glm::vec3& windAxis, const glm::vec3& worldPos, float seed) const;
 
 	static float Hash01(std::uint32_t x);
 	static glm::vec3 BuildPerpendicular(const glm::vec3& axis);

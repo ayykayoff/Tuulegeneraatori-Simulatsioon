@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local CMake output and personal presets
+/build/
+/build-*/
+/out/build/
+/CMakeUserPresets.json
+/runs.csv
+/sections/
+__pycache__/
+*.pyc

@@ -10,32 +10,26 @@
 
 class Mesh
 {
-	public:
+public:
+	struct PBRMaterial
+	{
+		glm::vec4 baseColorFactor = glm::vec4(1.0f);
+		float metallicFactor = 1.0f;
+		float roughnessFactor = 1.0f;
+		bool doubleSided = false;
+	};
 
-		struct PBRMaterial
-        {
-            glm::vec4 baseColorFactor = glm::vec4(1.0f);
-            float metallicFactor = 1.0f;
-            float roughnessFactor = 1.0f;
-            bool doubleSided = false;
-        };
+	std::vector<Vertex> vertices;
+	std::vector<GLuint> indices;
+	std::vector<Texture> textures;
 
-		std::vector <Vertex> vertices;
-		std::vector <GLuint> indices;
-		std::vector <Texture> textures;
+	PBRMaterial material;
 
-		PBRMaterial material;
+	VAO vao;
 
-		VAO VAO;
+	Mesh(std::vector<Vertex>& vertices, std::vector<GLuint>& indices, std::vector<Texture>& textures, const PBRMaterial& material);
 
-		Mesh(std::vector <Vertex>& vertices, std::vector <GLuint>& indices, std::vector <Texture>& textures, const PBRMaterial& material);
-
-		void Draw
-		(
-			Shader& shader, 
-			Camera& camera,
-			glm::mat4 matrix = glm::mat4(1.0f)
-		);
+	void Draw(Shader& shader, Camera& camera, glm::mat4 matrix = glm::mat4(1.0f));
 };
 
 #endif

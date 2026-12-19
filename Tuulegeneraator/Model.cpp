@@ -9,9 +9,18 @@ namespace
 		glm::vec3 zAxis = glm::vec3(transform[2]);
 
 		const float epsilon = 1e-6f;
-		if (glm::length(xAxis) < epsilon) xAxis = glm::vec3(1.0f, 0.0f, 0.0f);
-		if (glm::length(yAxis) < epsilon) yAxis = glm::vec3(0.0f, 1.0f, 0.0f);
-		if (glm::length(zAxis) < epsilon) zAxis = glm::vec3(0.0f, 0.0f, 1.0f);
+		if (glm::length(xAxis) < epsilon)
+		{
+			xAxis = glm::vec3(1.0f, 0.0f, 0.0f);
+		}
+		if (glm::length(yAxis) < epsilon)
+		{
+			yAxis = glm::vec3(0.0f, 1.0f, 0.0f);
+		}
+		if (glm::length(zAxis) < epsilon)
+		{
+			zAxis = glm::vec3(0.0f, 0.0f, 1.0f);
+		}
 
 		xAxis = glm::normalize(xAxis);
 		yAxis = yAxis - xAxis * glm::dot(yAxis, xAxis);
@@ -19,7 +28,9 @@ namespace
 		{
 			yAxis = glm::cross(glm::vec3(0.0f, 0.0f, 1.0f), xAxis);
 			if (glm::length(yAxis) < epsilon)
+			{
 				yAxis = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), xAxis);
+			}
 		}
 		yAxis = glm::normalize(yAxis);
 		zAxis = glm::normalize(glm::cross(xAxis, yAxis));
@@ -42,18 +53,24 @@ Model::Model(const char* file)
 	{
 		unsigned int sceneIndex = JSON.value("scene", 0u);
 		if (sceneIndex >= JSON["scenes"].size())
+		{
 			sceneIndex = 0;
+		}
 
 		if (JSON["scenes"][sceneIndex].find("nodes") != JSON["scenes"][sceneIndex].end())
 		{
 			for (unsigned int i = 0; i < JSON["scenes"][sceneIndex]["nodes"].size(); i++)
+			{
 				traverseNode(JSON["scenes"][sceneIndex]["nodes"][i]);
+			}
 		}
 	}
 	else if (JSON.find("nodes") != JSON.end() && JSON["nodes"].is_array())
 	{
 		for (unsigned int i = 0; i < JSON["nodes"].size(); i++)
+		{
 			traverseNode(i);
+		}
 	}
 }
 
@@ -134,7 +151,9 @@ void Model::Draw(Shader& shader, Camera& camera, float rotorAngleRad, float nace
 	{
 		glm::mat4 meshMatrix = glm::mat4(1.0f);
 		if (i < matricesMeshes.size())
+		{
 			meshMatrix = matricesMeshes[i];
+		}
 
 		if (applyYaw && i < nacelleMeshFlags.size() && nacelleMeshFlags[i])
 		{
@@ -189,15 +208,27 @@ Mesh::PBRMaterial Model::getMaterial(unsigned int indMesh, unsigned int primitiv
 {
 	Mesh::PBRMaterial mat;
 
-	if (JSON.find("meshes") == JSON.end() || indMesh >= JSON["meshes"].size()) return mat;
+	if (JSON.find("meshes") == JSON.end() || indMesh >= JSON["meshes"].size())
+	{
+		return mat;
+	}
 	const json& primitives = JSON["meshes"][indMesh]["primitives"];
-	if (primitiveIndex >= primitives.size()) return mat;
+	if (primitiveIndex >= primitives.size())
+	{
+		return mat;
+	}
 
 	const json& primitive = primitives[primitiveIndex];
-	if (primitive.find("material") == primitive.end()) return mat;
+	if (primitive.find("material") == primitive.end())
+	{
+		return mat;
+	}
 
 	unsigned int materialIndex = primitive["material"];
-	if (JSON.find("materials") == JSON.end() || materialIndex >= JSON["materials"].size()) return mat;
+	if (JSON.find("materials") == JSON.end() || materialIndex >= JSON["materials"].size())
+	{
+		return mat;
+	}
 
 	const json& material = JSON["materials"][materialIndex];
 	mat.doubleSided = material.value("doubleSided", false);
@@ -208,12 +239,8 @@ Mesh::PBRMaterial Model::getMaterial(unsigned int indMesh, unsigned int primitiv
 
 		if (pbr.find("baseColorFactor") != pbr.end() && pbr["baseColorFactor"].is_array() && pbr["baseColorFactor"].size() == 4)
 		{
-			mat.baseColorFactor = glm::vec4(
-				pbr["baseColorFactor"][0].get<float>(),
-				pbr["baseColorFactor"][1].get<float>(),
-				pbr["baseColorFactor"][2].get<float>(),
-				pbr["baseColorFactor"][3].get<float>()
-			);
+			mat.baseColorFactor = glm::vec4(pbr["baseColorFactor"][0].get<float>(), pbr["baseColorFactor"][1].get<float>(),
+			                                pbr["baseColorFactor"][2].get<float>(), pbr["baseColorFactor"][3].get<float>());
 		}
 
 		mat.metallicFactor = pbr.value("metallicFactor", 1.0f);
@@ -226,27 +253,39 @@ Mesh::PBRMaterial Model::getMaterial(unsigned int indMesh, unsigned int primitiv
 void Model::loadMesh(unsigned int indMesh)
 {
 	if (JSON.find("meshes") == JSON.end() || indMesh >= JSON["meshes"].size())
+	{
 		return;
+	}
 	if (JSON["meshes"][indMesh].find("primitives") == JSON["meshes"][indMesh].end())
+	{
 		return;
+	}
 
 	const json& primitives = JSON["meshes"][indMesh]["primitives"];
 	for (unsigned int primitiveIndex = 0; primitiveIndex < primitives.size(); primitiveIndex++)
 	{
 		const json& primitive = primitives[primitiveIndex];
 		if (primitive.find("attributes") == primitive.end())
+		{
 			continue;
+		}
 		const json& attributes = primitive["attributes"];
 		if (attributes.find("POSITION") == attributes.end())
+		{
 			continue;
+		}
 
 		unsigned int posAccInd = attributes["POSITION"];
 		if (JSON.find("accessors") == JSON.end() || posAccInd >= JSON["accessors"].size())
+		{
 			continue;
+		}
 		std::vector<float> posVec = getFloats(JSON["accessors"][posAccInd]);
 		std::vector<glm::vec3> positions = groupFloatsVec3(posVec);
 		if (positions.empty())
+		{
 			continue;
+		}
 
 		std::vector<glm::vec3> normals;
 		if (attributes.find("NORMAL") != attributes.end())
@@ -259,7 +298,9 @@ void Model::loadMesh(unsigned int indMesh)
 			}
 		}
 		if (normals.size() < positions.size())
+		{
 			normals.resize(positions.size(), glm::vec3(0.0f, 0.0f, 1.0f));
+		}
 
 		std::vector<glm::vec2> texUVs;
 		if (attributes.find("TEXCOORD_0") != attributes.end())
@@ -272,7 +313,9 @@ void Model::loadMesh(unsigned int indMesh)
 			}
 		}
 		if (texUVs.size() < positions.size())
+		{
 			texUVs.resize(positions.size(), glm::vec2(0.0f, 0.0f));
+		}
 
 		std::vector<Vertex> vertices = assembleVertices(positions, normals, texUVs);
 
@@ -281,13 +324,17 @@ void Model::loadMesh(unsigned int indMesh)
 		{
 			unsigned int indAccInd = primitive["indices"];
 			if (indAccInd < JSON["accessors"].size())
+			{
 				indices = getIndices(JSON["accessors"][indAccInd]);
+			}
 		}
 		if (indices.empty())
 		{
 			indices.resize(positions.size());
 			for (unsigned int i = 0; i < positions.size(); i++)
+			{
 				indices[i] = i;
+			}
 		}
 
 		Mesh::PBRMaterial material = getMaterial(indMesh, primitiveIndex);
@@ -302,12 +349,14 @@ void Model::traverseNode(unsigned int nextNode, glm::mat4 matrix, bool underNace
 	std::string nodeName = node.value("name", "");
 	const bool isNacelleNode = nodeName.find("Nacelle") != std::string::npos;
 	const bool underNacelle = underNacelleNode || isNacelleNode;
-	
-	float transValues[3] = { 0.0f, 0.0f, 0.0f };
+
+	float transValues[3] = {0.0f, 0.0f, 0.0f};
 	if (node.find("translation") != node.end())
 	{
 		for (unsigned int i = 0; i < node["translation"].size() && i < 3; i++)
+		{
 			transValues[i] = node["translation"][i];
+		}
 	}
 	glm::vec3 translation = glm::make_vec3(transValues);
 
@@ -315,7 +364,7 @@ void Model::traverseNode(unsigned int nextNode, glm::mat4 matrix, bool underNace
 
 	if (node.find("rotation") != node.end())
 	{
-		rotation.x = node["rotation"][0].get<float>();	
+		rotation.x = node["rotation"][0].get<float>();
 		rotation.y = node["rotation"][1].get<float>();
 		rotation.z = node["rotation"][2].get<float>();
 		rotation.w = node["rotation"][3].get<float>();
@@ -327,18 +376,22 @@ void Model::traverseNode(unsigned int nextNode, glm::mat4 matrix, bool underNace
 
 	if (node.find("scale") != node.end())
 	{
-		float scaleValues[3] = { 1.0f, 1.0f, 1.0f };
+		float scaleValues[3] = {1.0f, 1.0f, 1.0f};
 		for (unsigned int i = 0; i < node["scale"].size() && i < 3; i++)
+		{
 			scaleValues[i] = node["scale"][i].get<float>();
+		}
 		scale = glm::make_vec3(scaleValues);
 	}
 
 	glm::mat4 localTransform = glm::mat4(1.0f);
 	if (node.find("matrix") != node.end())
 	{
-		float matValues[16] = { 0.0f };
+		float matValues[16] = {0.0f};
 		for (unsigned int i = 0; i < node["matrix"].size() && i < 16; i++)
+		{
 			matValues[i] = node["matrix"][i].get<float>();
+		}
 
 		// glTF nodes use either "matrix" OR TRS.
 		// If matrix exists, do not apply translation/rotation/scale again.
@@ -397,7 +450,9 @@ void Model::traverseNode(unsigned int nextNode, glm::mat4 matrix, bool underNace
 	if (node.find("children") != node.end())
 	{
 		for (unsigned int i = 0; i < node["children"].size(); i++)
+		{
 			traverseNode(node["children"][i], matNextNode, underNacelle);
+		}
 	}
 }
 
@@ -428,17 +483,44 @@ std::vector<float> Model::getFloats(json accessor)
 	unsigned int byteOffset = buffView.value("byteOffset", 0);
 
 	unsigned int numPerVert;
-	if (type == "SCALAR") numPerVert = 1;
-	else if (type == "VEC2") numPerVert = 2;
-	else if (type == "VEC3") numPerVert = 3;
-	else if (type == "VEC4") numPerVert = 4;
-	else throw std::invalid_argument("Type is invalid (not SCALAR, VEC2, VEC3 or VEC4)");
+	if (type == "SCALAR")
+	{
+		numPerVert = 1;
+	}
+	else if (type == "VEC2")
+	{
+		numPerVert = 2;
+	}
+	else if (type == "VEC3")
+	{
+		numPerVert = 3;
+	}
+	else if (type == "VEC4")
+	{
+		numPerVert = 4;
+	}
+	else
+	{
+		throw std::invalid_argument("Type is invalid (not SCALAR, VEC2, VEC3 or VEC4)");
+	}
 
 	unsigned int componentSize = 0;
-	if (componentType == 5120 || componentType == 5121) componentSize = 1;
-	else if (componentType == 5122 || componentType == 5123) componentSize = 2;
-	else if (componentType == 5125 || componentType == 5126) componentSize = 4;
-	else throw std::invalid_argument("Accessor componentType is invalid");
+	if (componentType == 5120 || componentType == 5121)
+	{
+		componentSize = 1;
+	}
+	else if (componentType == 5122 || componentType == 5123)
+	{
+		componentSize = 2;
+	}
+	else if (componentType == 5125 || componentType == 5126)
+	{
+		componentSize = 4;
+	}
+	else
+	{
+		throw std::invalid_argument("Accessor componentType is invalid");
+	}
 
 	unsigned int packedStride = componentSize * numPerVert;
 	unsigned int byteStride = buffView.value("byteStride", packedStride);
@@ -451,7 +533,9 @@ std::vector<float> Model::getFloats(json accessor)
 		{
 			unsigned int readOffset = elementOffset + component * componentSize;
 			if (readOffset + componentSize > data.size())
+			{
 				return floatVec;
+			}
 
 			float value = 0.0f;
 			if (componentType == 5126)
@@ -514,7 +598,7 @@ std::vector<GLuint> Model::getIndices(json accessor)
 	{
 		for (unsigned int i = beginningOfData; i < byteOffset + accByteOffset + count * 4; i)
 		{
-			unsigned char bytes[] = { data[i++], data[i++], data[i++], data[i++] };
+			unsigned char bytes[] = {data[i++], data[i++], data[i++], data[i++]};
 			unsigned int value;
 			std::memcpy(&value, bytes, sizeof(unsigned int));
 			indices.push_back((GLuint)value);
@@ -524,7 +608,7 @@ std::vector<GLuint> Model::getIndices(json accessor)
 	{
 		for (unsigned int i = beginningOfData; i < byteOffset + accByteOffset + count * 2; i)
 		{
-			unsigned char bytes[] = { data[i++], data[i++] };
+			unsigned char bytes[] = {data[i++], data[i++]};
 			unsigned short value;
 			std::memcpy(&value, bytes, sizeof(unsigned short));
 			indices.push_back((GLuint)value);
@@ -534,7 +618,7 @@ std::vector<GLuint> Model::getIndices(json accessor)
 	{
 		for (unsigned int i = beginningOfData; i < byteOffset + accByteOffset + count * 2; i)
 		{
-			unsigned char bytes[] = { data[i++], data[i++] };
+			unsigned char bytes[] = {data[i++], data[i++]};
 			short value;
 			std::memcpy(&value, bytes, sizeof(short));
 			indices.push_back((GLuint)value);
@@ -552,41 +636,61 @@ std::vector<Texture> Model::getTextures(unsigned int indMesh, unsigned int primi
 	std::string fileDirectory = fileStr.substr(0, fileStr.find_last_of('/') + 1);
 
 	if (JSON.find("meshes") == JSON.end() || indMesh >= JSON["meshes"].size())
+	{
 		return textures;
+	}
 	if (JSON["meshes"][indMesh].find("primitives") == JSON["meshes"][indMesh].end())
+	{
 		return textures;
+	}
 	const json& primitives = JSON["meshes"][indMesh]["primitives"];
 	if (primitiveIndex >= primitives.size())
+	{
 		return textures;
+	}
 
 	const json& primitive = primitives[primitiveIndex];
 	if (primitive.find("material") == primitive.end())
+	{
 		return textures;
+	}
 
 	unsigned int materialIndex = primitive["material"];
 	if (JSON.find("materials") == JSON.end() || materialIndex >= JSON["materials"].size())
+	{
 		return textures;
+	}
 
 	json material = JSON["materials"][materialIndex];
 	if (material.find("pbrMetallicRoughness") == material.end())
+	{
 		return textures;
+	}
 
 	json pbr = material["pbrMetallicRoughness"];
 
 	auto loadTextureByMaterialSlot = [&](const char* texType, const char* pbrKey)
 	{
 		if (pbr.find(pbrKey) == pbr.end())
+		{
 			return;
+		}
 
 		unsigned int texIndex = pbr[pbrKey].value("index", static_cast<unsigned int>(-1));
 		if (texIndex == static_cast<unsigned int>(-1) || JSON.find("textures") == JSON.end() || texIndex >= JSON["textures"].size())
+		{
 			return;
+		}
 
 		unsigned int imageIndex = JSON["textures"][texIndex].value("source", static_cast<unsigned int>(-1));
 		if (imageIndex == static_cast<unsigned int>(-1) || JSON.find("images") == JSON.end() || imageIndex >= JSON["images"].size())
+		{
 			return;
+		}
 		if (JSON["images"][imageIndex].find("uri") == JSON["images"][imageIndex].end())
+		{
 			return;
+		}
 
 		std::string texPath = JSON["images"][imageIndex]["uri"];
 		std::string textureKey = std::string(texType) + ":" + texPath;
@@ -602,7 +706,9 @@ std::vector<Texture> Model::getTextures(unsigned int indMesh, unsigned int primi
 
 		Texture texture((fileDirectory + texPath).c_str(), texType, loadedTex.size());
 		if (!texture.loaded)
+		{
 			return;
+		}
 
 		textures.push_back(texture);
 		loadedTex.push_back(texture);
@@ -614,31 +720,17 @@ std::vector<Texture> Model::getTextures(unsigned int indMesh, unsigned int primi
 	return textures;
 }
 
-std::vector<Vertex> Model::assembleVertices
-(
-	std::vector<glm::vec3> positions,
-	std::vector<glm::vec3> normals,
-	std::vector<glm::vec2> texUVs
-)
+std::vector<Vertex> Model::assembleVertices(std::vector<glm::vec3> positions, std::vector<glm::vec3> normals, std::vector<glm::vec2> texUVs)
 {
 	std::vector<Vertex> vertices;
 	for (int i = 0; i < positions.size(); i++)
 	{
-		vertices.push_back
-		(
-			Vertex
-			{
-				positions[i],
-				normals[i],
-				glm::vec3(1.0f, 1.0f, 1.0f),
-				texUVs[i]
-			}
-		);
+		vertices.push_back(Vertex{positions[i], normals[i], glm::vec3(1.0f, 1.0f, 1.0f), texUVs[i]});
 	}
 	return vertices;
 }
 
-std::vector <glm::vec2> Model::groupFloatsVec2(std::vector<float> floatVec)
+std::vector<glm::vec2> Model::groupFloatsVec2(std::vector<float> floatVec)
 {
 	std::vector<glm::vec2> vectors;
 	for (size_t i = 0; i + 1 < floatVec.size(); i += 2)
@@ -648,7 +740,7 @@ std::vector <glm::vec2> Model::groupFloatsVec2(std::vector<float> floatVec)
 	return vectors;
 }
 
-std::vector <glm::vec3> Model::groupFloatsVec3(std::vector<float> floatVec)
+std::vector<glm::vec3> Model::groupFloatsVec3(std::vector<float> floatVec)
 {
 	std::vector<glm::vec3> vectors;
 	for (size_t i = 0; i + 2 < floatVec.size(); i += 3)
@@ -658,7 +750,7 @@ std::vector <glm::vec3> Model::groupFloatsVec3(std::vector<float> floatVec)
 	return vectors;
 }
 
-std::vector <glm::vec4> Model::groupFloatsVec4(std::vector<float> floatVec)
+std::vector<glm::vec4> Model::groupFloatsVec4(std::vector<float> floatVec)
 {
 	std::vector<glm::vec4> vectors;
 	for (size_t i = 0; i + 3 < floatVec.size(); i += 4)

@@ -1,0 +1,6 @@
+OpenFAST/r-test, 5MW_Baseline, versioon 84616202adc19515e08b5c78f92448aa848e5f12
+https://github.com/OpenFAST/r-test/tree/84616202adc19515e08b5c78f92448aa848e5f12/glue-codes/openfast/5MW_Baseline
+Andmetabelitele kohaldub kaasasolev Apache License 2.0 (LICENSE).
+Projektis on AeroDyni geomeetria ja profiilide tegurid teisendatud failideks
+stations.csv, polars.csv ning päisefailiks BemData.h. Pikkuste mõõtkava on 45/63.
+Lähtemudeli kirjeldus on NREL/TP-500-38060 (2009), https://doi.org/10.2172/947422.

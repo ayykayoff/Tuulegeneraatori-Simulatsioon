@@ -1,4 +1,6 @@
 #include "Interface.h"
+#include "BemRotor.h"
+#include <algorithm>
 
 #include <glm/glm.hpp>
 
@@ -42,11 +44,7 @@ namespace
 	}
 }
 
-void DrawLightingWindow(
-	glm::vec3& lightPos,
-	glm::vec3& dirLightDirection,
-	float& dirLightStrength,
-	LightingUIState& uiState)
+void DrawLightingWindow(glm::vec3& lightPos, glm::vec3& dirLightDirection, float& dirLightStrength, LightingUIState& uiState)
 {
 	ImGui::Begin("Lighting");
 
@@ -99,6 +97,38 @@ void DrawLightingWindow(
 	ImGui::End();
 }
 
+static void DrawDrivetrain(Drivetrain& drive)
+{
+	if (!ImGui::CollapsingHeader("Generator and gearbox"))
+	{
+		return;
+	}
+
+	constexpr auto clamp = ImGuiSliderFlags_AlwaysClamp;
+	ImGui::DragFloat("Rated output (kW)", &drive.ratedKw, 10.0f, 1.0f, 100000.0f, "%.1f", clamp);
+	ImGui::SliderFloat("Power limit", &drive.powerLimitPercent, 0.0f, 100.0f, "%.1f %%", clamp);
+	ImGui::DragFloat("Gear ratio", &drive.gearRatio, 0.1f, 1.0f, 250.0f, "%.2f : 1", clamp);
+	ImGui::DragFloat("Generator torque limit (Nm)", &drive.maxTorqueNm, 100.0f, 0.0f, 1.0e7f, "%.0f", clamp);
+	ImGui::DragFloat("Generator max RPM", &drive.maxGeneratorRpm, 5.0f, 1.0f, 30000.0f, "%.1f", clamp);
+
+	auto efficiencySlider = [](const char* label, float& efficiency)
+	{
+		float percent = efficiency * 100.0f;
+		if (ImGui::SliderFloat(label, &percent, 1.0f, 100.0f, "%.2f %%", ImGuiSliderFlags_AlwaysClamp))
+		{
+			efficiency = percent / 100.0f;
+		}
+	};
+	efficiencySlider("Gearbox efficiency", drive.gearboxEfficiency);
+	efficiencySlider("Generator efficiency", drive.generatorEfficiency);
+	if (ImGui::Button("Restore drivetrain defaults"))
+	{
+		drive = Drivetrain{};
+	}
+	drive.Validate();
+	ImGui::Text("Combined efficiency: %.2f %%", drive.Efficiency() * 100.0f);
+}
+
 void DrawTurbineWindow(TurbineSimulationState& state)
 {
 	ImGui::Begin("Wind Turbine");
@@ -119,11 +149,13 @@ void DrawTurbineWindow(TurbineSimulationState& state)
 	ImGui::SliderFloat("Yaw Speed (deg/s)", &state.yawSpeedDegPerSec, 0.5f, 3.0f, "%.2f");
 	ImGui::DragFloat("Rotor inertia I (kg*m^2)", &state.rotorInertia, 100000.0f, 1.0e6f, 1.0e8f, "%.0f");
 	ImGui::Checkbox("Enable cut-in limit", &state.enableCutInLimit);
-	ImGui::Checkbox("Enable overspeed brake", &state.enableCutOffBrake);
+	ImGui::Checkbox("Enable speed brake and cut-out", &state.enableCutOffBrake);
 	ImGui::SliderFloat("Target rotor RPM", &state.desiredRotorRpm, 5.0f, 40.0f, "%.1f");
 	ImGui::SliderFloat("Auto pitch gain", &state.overspeedPitchGain, 0.1f, 8.0f, "%.2f");
 	ImGui::SliderFloat("Overspeed threshold (RPM)", &state.overspeedBrakeActivationRpm, 5.0f, 40.0f, "%.1f");
 	ImGui::DragFloat("Emergency brake torque (Nm)", &state.emergencyBrakeTorqueNm, 50000.0f, 0.0f, 8.0e6f, "%.0f");
+
+	DrawDrivetrain(state.drive);
 
 	ImGui::SeparatorText("Blade pitch");
 	ImGui::Checkbox("Manual pitch override", &state.manualPitchUiOverride);
@@ -132,12 +164,7 @@ void DrawTurbineWindow(TurbineSimulationState& state)
 
 	if (state.manualPitchUiOverride)
 	{
-		ImGui::SliderFloat(
-			"Manual target pitch",
-			&state.targetBladePitchDeg,
-			0.0f,
-			90.0f,
-			"%.1f deg");
+		ImGui::SliderFloat("Manual target pitch", &state.targetBladePitchDeg, 0.0f, 90.0f, "%.1f deg");
 	}
 
 	ImGui::SliderFloat("Pitch rate (deg/s)", &state.pitchRateDegPerSec, 1.0f, 20.0f, "%.1f");
@@ -152,27 +179,52 @@ void DrawTurbineWindow(TurbineSimulationState& state)
 	ImGui::Text("Hub angle: %.1f deg", glm::degrees(state.rotorAngleRad));
 	ImGui::Text("Nacelle yaw: %.1f deg (target %.1f)", state.nacelleYawDeg, state.windDirectionDeg);
 	ImGui::Text("Yaw misalignment: %.1f deg", state.yawErrorDeg);
-	ImGui::Text("Alignment efficiency: %.3f", state.yawAlignment01);
+	ImGui::Text("Axial wind into BEM: %.2f m/s", state.axialWindMps);
 	ImGui::Text("Blade pitch current / target: %.1f / %.1f deg", state.bladePitchDeg, state.targetBladePitchDeg);
-	ImGui::Text("Pitch efficiency: %.3f", state.pitchEffect01);
-	ImGui::Text("Combined aero effect: %.3f", state.aeroEffect01);
-	ImGui::Text("Target rotor RPM: %.1f", state.desiredRotorRpm);
-	ImGui::Text("Overspeed threshold: %.1f RPM", state.overspeedBrakeActivationRpm);
+	ImGui::Text("BEM thrust: %.2f kN", state.thrustN / 1000.0f);
+	ImGui::Text("Startup or fallback sections: %d / 17", state.fallbackSections);
+	ImGui::Text("Effective rotor target: %.2f RPM", TurbinePhysics::TargetRpm(state));
+	ImGui::Text("Effective speed limit: %.2f RPM", TurbinePhysics::RotorLimitRpm(state));
 	ImGui::Text("Auto pitch mode: %s", state.bladePitchControlEnabled ? "ON" : "OFF");
-	ImGui::Text("Overspeed brake: %s", state.emergencyBrakeActive ? "ACTIVE" : "inactive");
+	ImGui::Text("Cut-out shutdown: %s", state.emergencyBrakeActive ? "ACTIVE" : "inactive");
+	ImGui::Text("Speed brake: %.1f kNm | Rotor load: %.1f kNm", state.speedBrakeTorqueNm / 1000.0f, state.generatorTorqueNm / 1000.0f);
+	ImGui::Text("Physical pitch beta: %.1f deg | Model angle: %.1f deg", state.bladePitchDeg, TurbinePhysics::GetModelPitchDeg(state));
+	ImGui::TextUnformatted("BEM drives the rotor. Laboratory settings are independent.");
 	ImGui::Text("Generator RPM: %.1f", state.generatorRpm);
-	ImGui::Text("Power (kW): %.0f", state.powerWatts / 1000.0f);
+	const auto& drive = state.drive;
+	const float genTorque = state.generatorTorqueNm * drive.gearboxEfficiency / drive.gearRatio;
+	ImGui::Text("Generator torque: %.1f / %.1f Nm", genTorque, drive.maxTorqueNm);
+	ImGui::Text("Generator output: %.1f kW  |  Rated: %.1f kW", state.powerWatts / 1000.0f, drive.ratedKw);
+	ImGui::Text("Electrical limit: %.1f kW", drive.PowerLimitWatts() / 1000.0f);
+	ImGui::Text("Aerodynamic input at rotor: %.1f kW", state.shaftPowerWatts / 1000.0f);
 	ImGui::Text("Cut-in: %.1f m/s | High-wind reference: %.1f m/s", state.cutInWindMps, state.cutOffWindMps);
 	const char* operatingRegionText = "Idle";
-	if (state.operatingRegion == 1) operatingRegionText = "Inflow / below-rated";
-	else if (state.operatingRegion == 2) operatingRegionText = "Rated region";
-	else if (state.operatingRegion == 3) operatingRegionText = "High wind";
-	else if (state.operatingRegion == 4) operatingRegionText = "Overspeed brake";
+	if (state.operatingRegion == 1)
+	{
+		operatingRegionText = "Inflow / below-rated";
+	}
+	else if (state.operatingRegion == 2)
+	{
+		operatingRegionText = "At power limit";
+	}
+	else if (state.operatingRegion == 3)
+	{
+		operatingRegionText = "High wind";
+	}
+	else if (state.operatingRegion == 4)
+	{
+		operatingRegionText = "Cut-out shutdown";
+	}
 	ImGui::Text("Operating region: %s", operatingRegionText);
 
 	if (!state.powerHistoryKw.empty())
 	{
-		ImGui::PlotLines("Power (kW)", state.powerHistoryKw.data(), static_cast<int>(state.powerHistoryKw.size()), 0, nullptr, 0.0f, 3200.0f, ImVec2(0, 90));
+		ImGui::Text("Generator output (kW) over %.1f s", (state.powerHistoryKw.size() - 1) * TurbinePhysics::HistoryPeriodSec);
+		// Keep earlier samples visible if the generator is changed during a run.
+		const float peakKw = *std::max_element(state.powerHistoryKw.begin(), state.powerHistoryKw.end());
+		const float plotMaxKw = 1.05f * std::max(peakKw, drive.ratedKw);
+		ImGui::PlotLines("##generatorPowerHistory", state.powerHistoryKw.data(), static_cast<int>(state.powerHistoryKw.size()), 0, nullptr,
+		                 0.0f, plotMaxKw, ImVec2(0, 90));
 	}
 	if (!state.rpmHistory.empty())
 	{
@@ -181,7 +233,91 @@ void DrawTurbineWindow(TurbineSimulationState& state)
 		{
 			rpmMax = glm::max(rpmMax, sample + 1.0f);
 		}
-		ImGui::PlotLines("Rotor RPM history", state.rpmHistory.data(), static_cast<int>(state.rpmHistory.size()), 0, nullptr, 0.0f, rpmMax, ImVec2(0, 90));
+		ImGui::PlotLines("Rotor RPM history", state.rpmHistory.data(), static_cast<int>(state.rpmHistory.size()), 0, nullptr, 0.0f, rpmMax,
+		                 ImVec2(0, 90));
+	}
+	ImGui::End();
+}
+
+void DrawBemWindow(const TurbineSimulationState& state)
+{
+	static bool enabled = false;
+	static bool followSimulation = false;
+	static float wind = 8.0f, rpm = 12.0f, pitch = 0.0f, radius = 45.0f;
+	ImGui::SetNextWindowPos(ImVec2(1480, 30), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(760, 120), ImGuiCond_FirstUseEver);
+	if (!ImGui::Begin("BEM laboratory"))
+	{
+		ImGui::End();
+		return;
+	}
+	ImGui::TextWrapped("The main rotor always uses BEM. This panel runs a separate calculation with the scaled NREL reference geometry.");
+	if (ImGui::Checkbox("Enable laboratory preview", &enabled))
+	{
+		ImGui::SetWindowSize(ImVec2(760, enabled ? 540 : 120));
+	}
+	if (!enabled)
+	{
+		ImGui::End();
+		return;
+	}
+	ImGui::Checkbox("Follow simulation inputs (read only)", &followSimulation);
+	if (followSimulation)
+	{
+		wind = state.axialWindMps;
+		rpm = state.rotorRpm;
+		pitch = state.bladePitchDeg;
+	}
+	ImGui::BeginDisabled(followSimulation);
+	ImGui::SliderFloat("Axial wind (m/s)", &wind, 0.0f, 40.0f);
+	ImGui::SliderFloat("Rotor speed (RPM)", &rpm, 0.0f, 40.0f);
+	ImGui::SliderFloat("Physical pitch beta (deg)", &pitch, 0.0f, 90.0f);
+	ImGui::EndDisabled();
+	ImGui::SliderFloat("Rotor radius (m)", &radius, 20.0f, 63.0f);
+	const double omega = rpm * 2.0 * 3.141592653589793 / 60.0;
+	const auto loads = BemRotor::Evaluate(wind, omega, pitch, radius);
+	if (!loads.validInput)
+	{
+		ImGui::TextUnformatted("Invalid calculation inputs");
+		ImGui::End();
+		return;
+	}
+	const double power = loads.torqueNm * omega;
+	ImGui::Text("Torque: %.2f kNm | Thrust: %.2f kN | BEM aerodynamic rotor power: %.2f kW", loads.torqueNm / 1000.0,
+	            loads.thrustN / 1000.0, power / 1000.0);
+	if (wind > 0.001f)
+	{
+		const double available = 0.5 * BemRotor::Density * 3.141592653589793 * radius * radius * wind * wind * wind;
+		ImGui::Text("TSR: %.3f | Cp: %.4f | Ct: %.4f", omega * radius / wind, power / available, loads.thrustN * wind / available);
+	}
+	else
+	{
+		ImGui::TextUnformatted("TSR, Cp, Ct: undefined at zero wind");
+	}
+	ImGui::Text("Sections: %d | Uninduced / startup blend: %d", static_cast<int>(loads.sections.size()), loads.fallbackSections);
+	ImGui::TextWrapped("17 sections, 8 polars; r/chord/dr scaled from 63 m. Quasi-steady axial flow, fixed polars; not calibrated to "
+	                   "Vestas V90. Startup and failed induction use a blade-element fallback.");
+	if (ImGui::BeginTable("BEM sections", 8, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY, ImVec2(0, 220)))
+	{
+		for (const char* label : {"r (m)", "chord (m)", "twist", "alpha", "a", "Q (kNm)", "T (kN)", "Induced"})
+		{
+			ImGui::TableSetupColumn(label);
+		}
+		ImGui::TableHeadersRow();
+		for (const auto& section : loads.sections)
+		{
+			ImGui::TableNextRow();
+			int column = 0;
+			for (double value : {section.radiusM, section.chordM, section.twistDeg, section.alphaDeg, section.axialInduction,
+			                     section.torqueNm / 1000, section.thrustN / 1000})
+			{
+				ImGui::TableSetColumnIndex(column++);
+				ImGui::Text("%.3f", value);
+			}
+			ImGui::TableSetColumnIndex(7);
+			ImGui::TextUnformatted(section.fullyInduced ? "yes" : "fallback");
+		}
+		ImGui::EndTable();
 	}
 	ImGui::End();
 }

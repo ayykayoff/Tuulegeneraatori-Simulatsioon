@@ -1,14 +1,13 @@
 #version 330 core
 
 // Positions/Coordinates
-layout (location = 0) in vec3 aPos;
+layout(location = 0) in vec3 aPos;
 // Normals (not necessarily normalized)
-layout (location = 1) in vec3 aNormal;
+layout(location = 1) in vec3 aNormal;
 // Colors
-layout (location = 2) in vec3 aColor;
+layout(location = 2) in vec3 aColor;
 // Texture Coordinates
-layout (location = 3) in vec2 aTex;
-
+layout(location = 3) in vec2 aTex;
 
 out DATA
 {
@@ -17,9 +16,8 @@ out DATA
 	vec3 color;
 	vec2 texCoord;
 	mat4 projection;
-} data_out;
-
-
+}
+data_out;
 
 // Imports the camera matrix from the main function
 uniform mat4 camMatrix;

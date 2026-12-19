@@ -1,7 +1,7 @@
 #version 330 core
 
-layout (triangles) in;
-layout (triangle_strip, max_vertices = 3) out;
+layout(triangles) in;
+layout(triangle_strip, max_vertices = 3) out;
 
 out vec3 crntPos;
 out vec3 Normal;
@@ -15,7 +15,8 @@ in DATA
 	vec3 color;
 	vec2 texCoord;
 	mat4 projection;
-} data_in[];
+}
+data_in[];
 
 void main()
 {

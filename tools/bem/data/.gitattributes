@@ -1,0 +1,4 @@
+# Preserve upstream AeroDyn files and generated CSVs byte-for-byte.
+# Upstream DATs include CRLF and intentional blank lines at EOF.
+*.dat -text -whitespace
+*.csv -text whitespace=cr-at-eol

@@ -38,7 +38,9 @@ uniform float dirLightStrength;
 vec4 getDiffuseColor()
 {
 	if (hasDiffuseMap)
+	{
 		return texture(diffuse0, texCoord);
+	}
 	return fallbackDiffuseColor;
 }
 
@@ -64,7 +66,7 @@ float getShininess()
 }
 
 vec4 pointLight()
-{	
+{
 	vec3 lightVec = lightPos - crntPos;
 
 	float dist = length(lightVec);

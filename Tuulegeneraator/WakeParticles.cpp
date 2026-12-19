@@ -31,14 +31,14 @@ namespace
 	glm::vec3 SmoothNoise3D(const glm::vec3& p, float t, float seed)
 	{
 		glm::vec3 n;
-		n.x = std::sin(p.y * 0.063f + p.z * 0.041f + t * 0.71f + seed * 13.1f)
-			+ 0.5f * std::cos(p.x * 0.027f - p.z * 0.052f + t * 0.43f + seed * 7.7f);
+		n.x = std::sin(p.y * 0.063f + p.z * 0.041f + t * 0.71f + seed * 13.1f) +
+		      0.5f * std::cos(p.x * 0.027f - p.z * 0.052f + t * 0.43f + seed * 7.7f);
 
-		n.y = std::sin(p.z * 0.057f + p.x * 0.036f + t * 0.67f + seed * 5.3f)
-			+ 0.5f * std::cos(p.y * 0.031f - p.x * 0.045f + t * 0.39f + seed * 17.9f);
+		n.y = std::sin(p.z * 0.057f + p.x * 0.036f + t * 0.67f + seed * 5.3f) +
+		      0.5f * std::cos(p.y * 0.031f - p.x * 0.045f + t * 0.39f + seed * 17.9f);
 
-		n.z = std::sin(p.x * 0.053f + p.y * 0.048f + t * 0.61f + seed * 11.2f)
-			+ 0.5f * std::cos(p.z * 0.029f - p.y * 0.044f + t * 0.47f + seed * 3.9f);
+		n.z = std::sin(p.x * 0.053f + p.y * 0.048f + t * 0.61f + seed * 11.2f) +
+		      0.5f * std::cos(p.z * 0.029f - p.y * 0.044f + t * 0.47f + seed * 3.9f);
 
 		return n * (1.0f / 1.5f);
 	}
@@ -90,13 +90,20 @@ WakeParticleSystem::WakeParticleSystem()
 
 WakeParticleSystem::~WakeParticleSystem()
 {
+	ReleaseGpuResources();
+}
+
+void WakeParticleSystem::ReleaseGpuResources()
+{
 	if (vbo != 0)
 	{
 		glDeleteBuffers(1, &vbo);
+		vbo = 0;
 	}
 	if (vao != 0)
 	{
 		glDeleteVertexArrays(1, &vao);
+		vao = 0;
 	}
 }
 
@@ -147,13 +154,9 @@ void WakeParticleSystem::BuildRotorBasis(const glm::vec3& axis, glm::vec3& basis
 	basisB = glm::normalize(glm::cross(axis, basisA));
 }
 
-glm::vec3 WakeParticleSystem::SampleFlowVelocity(
-	const TurbineSimulationState& turbineState,
-	const glm::vec3& rotorCenter,
-	const glm::vec3& rotorAxis,
-	const glm::vec3& windAxis,
-	const glm::vec3& worldPos,
-	float seed) const
+glm::vec3 WakeParticleSystem::SampleFlowVelocity(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter,
+                                                 const glm::vec3& rotorAxis, const glm::vec3& windAxis, const glm::vec3& worldPos,
+                                                 float seed) const
 {
 	const glm::vec3 rotorAxisN = NormalizeOr(rotorAxis, glm::vec3(1.0f, 0.0f, 0.0f));
 	glm::vec3 transportAxis = NormalizeOr(windAxis, rotorAxisN);
@@ -196,18 +199,14 @@ glm::vec3 WakeParticleSystem::SampleFlowVelocity(
 		const float gamma0 = settings.swirlStrength * omega * settings.rotorRadius * settings.rotorRadius;
 
 		const float coreRadius = std::max(0.5f, settings.coreRadius + 0.015f * wakeX);
-		float swirl =
-			(gamma0 / (TWO_PI * (r + 0.35f))) *
-			(1.0f - SafeExp(-(r * r) / (coreRadius * coreRadius))) *
-			SafeExp(-settings.swirlDecay * wakeX);
+		float swirl = (gamma0 / (TWO_PI * (r + 0.35f))) * (1.0f - SafeExp(-(r * r) / (coreRadius * coreRadius))) *
+		              SafeExp(-settings.swirlDecay * wakeX);
 
 		const float tipSigma = std::max(settings.tipBand * 2.0f, 1.0f);
 		const float tipMask = SafeExp(-((r - settings.tipSpawnRadius) * (r - settings.tipSpawnRadius)) / (tipSigma * tipSigma));
 		const float preDiskSwirl = std::min(settings.preDiskSwirl, settings.inflowSwirlClamp);
-		const float swirlFactor =
-			(preDiskSwirl * upstreamMask) +
-			(settings.diskSwirl * diskMask) +
-			(settings.wakeSwirlGain * wakeMask * (0.45f + 0.55f * tipMask));
+		const float swirlFactor = (preDiskSwirl * upstreamMask) + (settings.diskSwirl * diskMask) +
+		                          (settings.wakeSwirlGain * wakeMask * (0.45f + 0.55f * tipMask));
 
 		swirl *= swirlFactor;
 
@@ -225,9 +224,7 @@ glm::vec3 WakeParticleSystem::SampleFlowVelocity(
 
 		const float wakeNoiseDecay = SafeExp(-0.010f * wakeX);
 		const float noiseZoneFactor =
-			(settings.preDiskNoise * upstreamMask) +
-			(settings.diskNoise * diskMask) +
-			(settings.wakeNoiseGain * wakeMask * wakeNoiseDecay);
+		    (settings.preDiskNoise * upstreamMask) + (settings.diskNoise * diskMask) + (settings.wakeNoiseGain * wakeMask * wakeNoiseDecay);
 		const float noiseAmp = settings.turbulenceStrength * ambientSpeed * noiseZoneFactor;
 		velocity += SmoothNoise3D(worldPos, currentTimeSec, seed) * noiseAmp;
 	}
@@ -235,13 +232,8 @@ glm::vec3 WakeParticleSystem::SampleFlowVelocity(
 	return velocity;
 }
 
-void WakeParticleSystem::SpawnParticle(
-	const TurbineSimulationState& turbineState,
-	const glm::vec3& rotorCenter,
-	const glm::vec3& rotorAxis,
-	const glm::vec3& windAxis,
-	int bladeIndex,
-	SpawnKind spawnKind)
+void WakeParticleSystem::SpawnParticle(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter, const glm::vec3& rotorAxis,
+                                       const glm::vec3& windAxis, int bladeIndex, SpawnKind spawnKind)
 {
 	const glm::vec3 rotorAxisN = NormalizeOr(rotorAxis, glm::vec3(1.0f, 0.0f, 0.0f));
 	glm::vec3 transportAxis = NormalizeOr(windAxis, rotorAxisN);
@@ -274,17 +266,11 @@ void WakeParticleSystem::SpawnParticle(
 		const glm::vec3 radialDir = glm::normalize(q * rotorBasisA);
 		const glm::vec3 tangentialDir = glm::normalize(glm::cross(rotorAxisN, radialDir));
 
-		const float spawnRadius = glm::clamp(
-			settings.tipSpawnRadius + (h0 * 2.0f - 1.0f) * settings.tipBand,
-			0.0f,
-			settings.rotorRadius);
+		const float spawnRadius = glm::clamp(settings.tipSpawnRadius + (h0 * 2.0f - 1.0f) * settings.tipBand, 0.0f, settings.rotorRadius);
 		p.streamRadius = spawnRadius;
 
-		p.position =
-			rotorCenter +
-			radialDir * spawnRadius +
-			transportAxis * settings.spawnOffsetDownstream +
-			tangentialDir * ((h1 * 2.0f - 1.0f) * 0.33f);
+		p.position = rotorCenter + radialDir * spawnRadius + transportAxis * settings.spawnOffsetDownstream +
+		             tangentialDir * ((h1 * 2.0f - 1.0f) * 0.33f);
 	}
 	else
 	{
@@ -296,10 +282,7 @@ void WakeParticleSystem::SpawnParticle(
 		const glm::vec3 radialDir = std::cos(theta) * windBasisA + std::sin(theta) * windBasisB;
 		p.streamRadius = radius;
 
-		p.position =
-			rotorCenter +
-			radialDir * radius -
-			transportAxis * (settings.inflowSpawnHalfDepth * (0.4f + 0.6f * h2));
+		p.position = rotorCenter + radialDir * radius - transportAxis * (settings.inflowSpawnHalfDepth * (0.4f + 0.6f * h2));
 	}
 
 	p.velocity = SampleFlowVelocity(turbineState, rotorCenter, rotorAxisN, transportAxis, p.position, p.seed);
@@ -307,13 +290,8 @@ void WakeParticleSystem::SpawnParticle(
 	particles.push_back(p);
 }
 
-void WakeParticleSystem::Update(
-	const TurbineSimulationState& turbineState,
-	const glm::vec3& rotorCenter,
-	const glm::vec3& rotorAxis,
-	const glm::vec3& windAxis,
-	float dt,
-	float absoluteTimeSec)
+void WakeParticleSystem::Update(const TurbineSimulationState& turbineState, const glm::vec3& rotorCenter, const glm::vec3& rotorAxis,
+                                const glm::vec3& windAxis, float dt, float absoluteTimeSec)
 {
 	currentTimeSec = absoluteTimeSec;
 	EnsureGpuCapacity();
@@ -393,9 +371,7 @@ void WakeParticleSystem::Update(
 
 		const float downstream = glm::dot(p.position - rotorCenter, transportAxis);
 		const bool died =
-			(p.age >= p.lifetime) ||
-			(downstream > settings.maxWakeLength) ||
-			(downstream < -settings.inflowSpawnHalfDepth * 1.35f);
+		    (p.age >= p.lifetime) || (downstream > settings.maxWakeLength) || (downstream < -settings.inflowSpawnHalfDepth * 1.35f);
 
 		if (died)
 		{
@@ -427,12 +403,12 @@ void WakeParticleSystem::Draw(Shader& shader, Camera& camera)
 	}
 
 	std::sort(order.begin(), order.end(),
-		[&](std::size_t a, std::size_t b)
-		{
-			const float da = glm::dot(particles[a].position - camera.Position, particles[a].position - camera.Position);
-			const float db = glm::dot(particles[b].position - camera.Position, particles[b].position - camera.Position);
-			return da > db; // far to near
-		});
+	          [&](std::size_t a, std::size_t b)
+	          {
+		          const float da = glm::dot(particles[a].position - camera.Position, particles[a].position - camera.Position);
+		          const float db = glm::dot(particles[b].position - camera.Position, particles[b].position - camera.Position);
+		          return da > db; // far to near
+	          });
 
 	for (std::size_t idx : order)
 	{
@@ -452,11 +428,7 @@ void WakeParticleSystem::Draw(Shader& shader, Camera& camera)
 	}
 
 	glBindBuffer(GL_ARRAY_BUFFER, vbo);
-	glBufferSubData(
-		GL_ARRAY_BUFFER,
-		0,
-		static_cast<GLsizeiptr>(renderVertices.size() * sizeof(RenderVertex)),
-		renderVertices.data());
+	glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(renderVertices.size() * sizeof(RenderVertex)), renderVertices.data());
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	glEnable(GL_PROGRAM_POINT_SIZE);

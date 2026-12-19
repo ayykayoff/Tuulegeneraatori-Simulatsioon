@@ -13,11 +13,12 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
-const unsigned int WIDTH = 2304;	
+const unsigned int WIDTH = 2304;
 const unsigned int HEIGHT = 1296;
 
 unsigned int samples = 8;
 
+// clang-format off
 float skyboxVertices[] =
 {
 	-1.0f, -1.0f,  1.0f,
@@ -50,6 +51,7 @@ unsigned int skyboxIndices[] =
 	3,7,6,
 	6,2,3
 };
+// clang-format on
 
 namespace
 {
@@ -137,7 +139,8 @@ int main()
 	// ImGui setup
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	ImGuiIO& io = ImGui::GetIO();
+	(void)io;
 
 	// Style
 	ImGui::StyleColorsDark();
@@ -151,19 +154,13 @@ int main()
 	const float planeHalfSize = 5000.0f;
 	const float grassUvRepeat = 200.0f;
 
-	std::vector<Vertex> groundVertices =
-	{
-		{{-planeHalfSize, -0.5f, -planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}},
-		{{ planeHalfSize, -0.5f, -planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {grassUvRepeat, 0.0f}},
-		{{ planeHalfSize, -0.5f,  planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {grassUvRepeat, grassUvRepeat}},
-		{{-planeHalfSize, -0.5f,  planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, grassUvRepeat}}
-	};
+	std::vector<Vertex> groundVertices = {
+	    {{-planeHalfSize, -0.5f, -planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}},
+	    {{planeHalfSize, -0.5f, -planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {grassUvRepeat, 0.0f}},
+	    {{planeHalfSize, -0.5f, planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {grassUvRepeat, grassUvRepeat}},
+	    {{-planeHalfSize, -0.5f, planeHalfSize}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, grassUvRepeat}}};
 
-	std::vector<GLuint> groundIndices =
-	{
-		0, 1, 2,
-		0, 2, 3
-	};
+	std::vector<GLuint> groundIndices = {0, 1, 2, 0, 2, 3};
 
 	glViewport(0, 0, WIDTH, HEIGHT);
 
@@ -194,102 +191,27 @@ int main()
 
 	try
 	{
-		vertexShaderPath = findExistingPath({
-			"default.vert",
-			"Tuulegeneraator/default.vert",
-			"../../Shaders/default.vert"
-		});
-		fragmentShaderPath = findExistingPath({
-			"default.frag",
-			"Tuulegeneraator/default.frag",
-			"../../Shaders/default.frag"
-		});
-		geometryShaderPath = findExistingPath({
-			"default.geom",
-			"Tuulegeneraator/default.geom",
-			"../../Shaders/default.geom"
-		});
-		lightVertexShaderPath = findExistingPath({
-			"light.vert",
-			"Tuulegeneraator/light.vert",
-			"../../Shaders/light.vert"
-		});
-		lightFragmentShaderPath = findExistingPath({
-			"light.frag",
-			"Tuulegeneraator/light.frag",
-			"../../Shaders/light.frag"
-		});
-		skyboxVertexPath = findExistingPath({
-			"skybox.vert",
-			"Tuulegeneraator/skybox.vert",
-			"../../Shaders/skybox.vert"
-		});
-		skyboxFragmentPath = findExistingPath({
-			"skybox.frag",
-			"Tuulegeneraator/skybox.frag",
-			"../../Shaders/skybox.frag"
-		});
-		particleVertexPath = findExistingPath({
-			"particle.vert",
-			"Tuulegeneraator/particle.vert",
-	        "../../Shaders/particle.vert"
-		});
-		particleFragmentPath = findExistingPath({
-			"particle.frag",
-			"Tuulegeneraator/particle.frag",
-			"../../Shaders/particle.frag"
-		});
-		texturePath = findExistingPath({
-			"planks.png",
-			"Tuulegeneraator/planks.png",
-			"../../Textures/planks.pngg",
-			"../../Textures/planks.png"
-		});
-		specularTexturePath = findExistingPath({
-			"planksSpec.png",
-			"Tuulegeneraator/planksSpec.png",
-			"../../Textures/planksSpec.png"
-		});
-		metalTexturePath = findExistingPath({
-			"whitemetal512.png",
-			"Tuulegeneraator/whitemetal512.png",
-			"../../Textures/whitemetal512.png"
-	    });
-		grassTexturePath = findExistingPath({
-			"green-grass-1024x1024.png",
-			"Tuulegeneraator/green-grass-1024x1024.png",
-			"../../Textures/green-grass-1024x1024.png"
-		});
-		skyboxTopPath = findExistingPath({
-			"top.jpg",
-			"Tuulegeneraator/top.jpg",
-			"../../Skybox/top.jpg"
-		});
-		skyboxBottomPath = findExistingPath({
-			"bottom.jpg",
-			"Tuulegeneraator/bottom.jpg",
-			"../../Skybox/bottom.jpg"
-		});
-		skyboxFrontPath = findExistingPath({
-			"front.jpg",
-			"Tuulegeneraator/front.jpg",
-			"../../Skybox/front.jpg"
-		});
-		skyboxBackPath = findExistingPath({
-			"back.jpg",
-			"Tuulegeneraator/back.jpg",
-			"../../Skybox/back.jpg"
-		});
-		skyboxLeftPath = findExistingPath({
-			"left.jpg",
-			"Tuulegeneraator/left.jpg",
-			"../../Skybox/left.jpg"
-		});
-		skyboxRightPath = findExistingPath({
-			"right.jpg",
-			"Tuulegeneraator/right.jpg",
-			"../../Skybox/right.jpg"
-		});
+		vertexShaderPath = findExistingPath({"default.vert", "Tuulegeneraator/default.vert", "../../Shaders/default.vert"});
+		fragmentShaderPath = findExistingPath({"default.frag", "Tuulegeneraator/default.frag", "../../Shaders/default.frag"});
+		geometryShaderPath = findExistingPath({"default.geom", "Tuulegeneraator/default.geom", "../../Shaders/default.geom"});
+		lightVertexShaderPath = findExistingPath({"light.vert", "Tuulegeneraator/light.vert", "../../Shaders/light.vert"});
+		lightFragmentShaderPath = findExistingPath({"light.frag", "Tuulegeneraator/light.frag", "../../Shaders/light.frag"});
+		skyboxVertexPath = findExistingPath({"skybox.vert", "Tuulegeneraator/skybox.vert", "../../Shaders/skybox.vert"});
+		skyboxFragmentPath = findExistingPath({"skybox.frag", "Tuulegeneraator/skybox.frag", "../../Shaders/skybox.frag"});
+		particleVertexPath = findExistingPath({"particle.vert", "Tuulegeneraator/particle.vert", "../../Shaders/particle.vert"});
+		particleFragmentPath = findExistingPath({"particle.frag", "Tuulegeneraator/particle.frag", "../../Shaders/particle.frag"});
+		texturePath =
+		    findExistingPath({"planks.png", "Tuulegeneraator/planks.png", "../../Textures/planks.pngg", "../../Textures/planks.png"});
+		specularTexturePath = findExistingPath({"planksSpec.png", "Tuulegeneraator/planksSpec.png", "../../Textures/planksSpec.png"});
+		metalTexturePath = findExistingPath({"whitemetal512.png", "Tuulegeneraator/whitemetal512.png", "../../Textures/whitemetal512.png"});
+		grassTexturePath = findExistingPath(
+		    {"green-grass-1024x1024.png", "Tuulegeneraator/green-grass-1024x1024.png", "../../Textures/green-grass-1024x1024.png"});
+		skyboxTopPath = findExistingPath({"top.jpg", "Tuulegeneraator/top.jpg", "../../Skybox/top.jpg"});
+		skyboxBottomPath = findExistingPath({"bottom.jpg", "Tuulegeneraator/bottom.jpg", "../../Skybox/bottom.jpg"});
+		skyboxFrontPath = findExistingPath({"front.jpg", "Tuulegeneraator/front.jpg", "../../Skybox/front.jpg"});
+		skyboxBackPath = findExistingPath({"back.jpg", "Tuulegeneraator/back.jpg", "../../Skybox/back.jpg"});
+		skyboxLeftPath = findExistingPath({"left.jpg", "Tuulegeneraator/left.jpg", "../../Skybox/left.jpg"});
+		skyboxRightPath = findExistingPath({"right.jpg", "Tuulegeneraator/right.jpg", "../../Skybox/right.jpg"});
 	}
 	catch (const std::exception& ex)
 	{
@@ -305,14 +227,14 @@ int main()
 	Shader particleShader(particleVertexPath.string().c_str(), particleFragmentPath.string().c_str());
 
 	Texture groundTex(grassTexturePath.string().c_str(), "diffuse", 0);
-	std::vector<Texture> groundTextures = { groundTex };
+	std::vector<Texture> groundTextures = {groundTex};
 	Mesh::PBRMaterial groundMaterial{};
 	groundMaterial.baseColorFactor = glm::vec4(0.9f, 0.95f, 0.9f, 1.0f);
 	groundMaterial.metallicFactor = 0.0f;
 	groundMaterial.roughnessFactor = 1.3f;
 
 	Mesh ground(groundVertices, groundIndices, groundTextures, groundMaterial);
-	
+
 	glm::vec4 lightColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
 	// Small point light near the scene center
@@ -339,7 +261,7 @@ int main()
 	Model model("models/turbine/turbine.gltf");
 	TurbineSimulationState turbineState{};
 	WakeParticleSystem wakeParticles;
-	wakeParticles.settings.rotorRadius = 45.0f;      
+	wakeParticles.settings.rotorRadius = 45.0f;
 	wakeParticles.settings.tipSpawnRadius = 44.0f;
 
 	double prevTime = 0.0;
@@ -378,17 +300,10 @@ int main()
 	glBindVertexArray(0);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 
-	std::string facesCubemap[6] =
-	{
-		skyboxRightPath.string().c_str(),
-		skyboxLeftPath.string().c_str(),
-		skyboxTopPath.string().c_str(),
-		skyboxBottomPath.string().c_str(),
-		skyboxFrontPath.string().c_str(),
-		skyboxBackPath.string().c_str()
-	};
+	std::string facesCubemap[6] = {skyboxRightPath.string().c_str(),  skyboxLeftPath.string().c_str(),  skyboxTopPath.string().c_str(),
+	                               skyboxBottomPath.string().c_str(), skyboxFrontPath.string().c_str(), skyboxBackPath.string().c_str()};
 
-	unsigned int  cubemapTexture;
+	unsigned int cubemapTexture;
 	glGenTextures(1, &cubemapTexture);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTexture);
 	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -404,18 +319,7 @@ int main()
 		if (data)
 		{
 			stbi_set_flip_vertically_on_load(false);
-			glTexImage2D
-			(
-				GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
-				0,
-				GL_RGB,
-				width,
-				height,
-				0,
-				GL_RGB,
-				GL_UNSIGNED_BYTE,
-				data
-			);
+			glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 			stbi_image_free(data);
 		}
 		else
@@ -432,7 +336,6 @@ int main()
 		const float dt = static_cast<float>(currentFrameTime - previousFrameTime);
 		previousFrameTime = currentFrameTime;
 
-
 		crntTime = glfwGetTime();
 		timeDiff = crntTime - prevTime;
 		counter++;
@@ -443,7 +346,7 @@ int main()
 			std::string newTitle = "Simulator - " + FPS + "FPS / " + ms + "ms";
 			glfwSetWindowTitle(window, newTitle.c_str());
 			prevTime = crntTime;
-			counter = 0;	
+			counter = 0;
 		}
 
 		glfwPollEvents();
@@ -454,24 +357,16 @@ int main()
 		DrawLightingWindow(lightPos, dirLightDirection, dirLightStrength, lightingUIState);
 		TurbinePhysics::Update(turbineState, dt);
 		DrawTurbineWindow(turbineState);
+		DrawBemWindow(turbineState);
 
 		const glm::vec3 rotorCenter = model.GetRotorPivot(turbineState.nacelleYawDeg);
 		const glm::vec3 rotorAxis = model.GetRotorAxis(turbineState.nacelleYawDeg);
 		const float windDirectionRad = glm::radians(turbineState.windDirectionDeg);
 		// Wind direction in this scene uses clockwise yaw in XZ world-space,
 		// so Z uses negative sine to match turbine yaw orientation.
-		const glm::vec3 windAxis = glm::normalize(glm::vec3(
-			std::cos(windDirectionRad),
-			0.0f,
-			-std::sin(windDirectionRad)));
+		const glm::vec3 windAxis = glm::normalize(glm::vec3(std::cos(windDirectionRad), 0.0f, -std::sin(windDirectionRad)));
 
-		wakeParticles.Update(
-			turbineState,
-			rotorCenter,
-			rotorAxis,
-			windAxis,
-			dt,
-			static_cast<float>(currentFrameTime));
+		wakeParticles.Update(turbineState, rotorCenter, rotorAxis, windAxis, dt, static_cast<float>(currentFrameTime));
 
 		DrawWakeParticleWindow(wakeParticles.settings, wakeParticles.debug);
 
@@ -489,7 +384,7 @@ int main()
 		float lightAngle = static_cast<float>(glfwGetTime()) * 0.15f;
 
 		// Allows the directional light to automatically follow the point light, or be independent
-		
+
 		if (lightingUIState.dirLightAutoFollowPointLight)
 		{
 			dirLightDirection = glm::normalize(-lightPos);
@@ -497,17 +392,13 @@ int main()
 
 		shaderProgram.Activate();
 		glUniform3f(glGetUniformLocation(shaderProgram.ID, "lightPos"), lightPos.x, lightPos.y, lightPos.z);
-		glUniform3f(glGetUniformLocation(shaderProgram.ID, "dirLightDirection"), dirLightDirection.x, dirLightDirection.y, dirLightDirection.z);
+		glUniform3f(glGetUniformLocation(shaderProgram.ID, "dirLightDirection"), dirLightDirection.x, dirLightDirection.y,
+		            dirLightDirection.z);
 		glUniform1f(glGetUniformLocation(shaderProgram.ID, "dirLightStrength"), dirLightStrength);
 
 		ground.Draw(shaderProgram, camera, glm::mat4(1.0f));
-		model.Draw(
-			shaderProgram,
-			camera,
-			turbineState.rotorAngleRad,
-			turbineState.nacelleYawDeg,
-			turbineState.bladePitchDeg,
-			1.0f);
+		model.Draw(shaderProgram, camera, turbineState.rotorAngleRad, turbineState.nacelleYawDeg,
+		           TurbinePhysics::GetModelPitchDeg(turbineState), 1.0f);
 
 		lightShader.Activate();
 		camera.Matrix(lightShader, "camMatrix");
@@ -542,10 +433,11 @@ int main()
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-		
+
 		glfwSwapBuffers(window);
 	}
 
+	wakeParticles.ReleaseGpuResources();
 	shaderProgram.Delete();
 	lightShader.Delete();
 	skyboxShader.Delete();

@@ -12,11 +12,9 @@ struct LightingUIState
 	bool dirLightAutoFollowPointLight = true;
 };
 
-void DrawLightingWindow(
-	glm::vec3& lightPos,
-	glm::vec3& dirLightDirection,
-	float& dirLightStrength,
-	LightingUIState& uiState);
+void DrawLightingWindow(glm::vec3& lightPos, glm::vec3& dirLightDirection, float& dirLightStrength, LightingUIState& uiState);
 
 void DrawTurbineWindow(TurbineSimulationState& state);
+// Read-only access to the live simulation: calculations cannot drive the rotor.
+void DrawBemWindow(const TurbineSimulationState& state);
 void DrawWakeParticleWindow(WakeParticleSettings& settings, const WakeParticleDebugState& debug);
